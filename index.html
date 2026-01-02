@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#050508">
+    <title>Life Constellation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --void: #050508;
+            --abyss: #0a0a0f;
+            --obsidian: #101018;
+            --shadow: #181824;
+            --smoke: #252535;
+            --ash: #454560;
+            --stone: #6a6a85;
+            --bone: #b8b8cc;
+            --parchment: #e8e4dc;
+            
+            --blood: #4a1525;
+            --wine: #6b2035;
+            --ember: #8b3045;
+            --crimson: #a84055;
+            
+            --gold: #c9a227;
+            --bronze: #a88520;
+            --glow: rgba(201, 162, 39, 0.4);
+            
+            --emerald: #1a5a3a;
+            --jade: #2a7a4a;
+            
+            --sapphire: #1a3a6a;
+            --azure: #2a4a8a;
+            
+            --amethyst: #4a2a6a;
+            --violet: #5a3a8a;
+            
+            /* Path colors */
+            --path-fence: #8b5a2b;
+            --path-content: #6b3a7a;
+            --path-treasury: #c9a227;
+            --path-freedom: #2a7a6a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Crimson Text', Georgia, serif;
+            background: var(--void);
+            color: var(--bone);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        /* Star field background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: 
+                radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,0.2) 0%, transparent 100%),
+                radial-gradient(1px 1px at 60% 20%, rgba(255,255,255,0.25) 0%, transparent 100%),
+                radial-gradient(1px 1px at 80% 60%, rgba(255,255,255,0.2) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 10% 80%, rgba(201,162,39,0.4) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 90% 40%, rgba(201,162,39,0.3) 0%, transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: linear-gradient(180deg, var(--obsidian) 0%, transparent 100%);
+            border-bottom: 1px solid var(--smoke);
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--gold);
+            letter-spacing: 0.15em;
+            text-shadow: 0 0 20px var(--glow);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--smoke);
+            background: var(--obsidian);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ash);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .icon-btn:active {
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 0 12px var(--glow);
+        }
+
+        .icon-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Tier tabs */
+        .tier-tabs {
+            display: flex;
+            overflow-x: auto;
+            padding: 8px 12px;
+            gap: 6px;
+            background: var(--abyss);
+            border-bottom: 1px solid var(--smoke);
+            flex-shrink: 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tier-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tier-tab {
+            flex-shrink: 0;
+            padding: 6px 12px;
+            border: 1px solid var(--smoke);
+            background: var(--shadow);
+            border-radius: 16px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--ash);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .tier-tab.active {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: var(--obsidian);
+            box-shadow: 0 0 10px var(--glow);
+        }
+
+        .tier-tab[data-tier="pyramid"] {
+            background: linear-gradient(135deg, var(--blood) 0%, var(--wine) 100%);
+            border-color: var(--ember);
+            color: var(--parchment);
+        }
+
+        .tier-tab[data-tier="pyramid"].active {
+            border-color: var(--gold);
+            box-shadow: 0 0 15px var(--glow), 0 0 30px rgba(168, 64, 85, 0.3);
+        }
+
+        /* Canvas */
+        .canvas-container {
+            flex: 1;
+            position: relative;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #canvas {
+            position: relative;
+            min-height: 100%;
+            min-width: 100%;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        /* SVG connections */
+        #connections {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .connection {
+            stroke: var(--smoke);
+            stroke-width: 2;
+            fill: none;
+            transition: stroke 0.3s ease;
+        }
+
+        .connection.active {
+            stroke: var(--jade);
+            filter: drop-shadow(0 0 4px var(--jade));
+        }
+
+        .connection.unstable {
+            stroke: var(--crimson);
+            stroke-dasharray: 8, 4;
+            animation: pulse-line 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse-line {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Nodes */
+        .node {
+            position: absolute;
+            width: 100px;
+            background: var(--shadow);
+            border: 2px solid var(--smoke);
+            border-radius: 12px;
+            padding: 10px;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+            touch-action: none;
+        }
+
+        .node::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 10px;
+            background: var(--shadow);
+            border: 2px solid var(--smoke);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .node.completed {
+            border-color: var(--jade);
+            box-shadow: 0 0 15px rgba(42, 122, 74, 0.3);
+        }
+
+        .node.completed::before {
+            background: var(--jade);
+            border-color: var(--jade);
+            box-shadow: 0 0 8px var(--jade);
+        }
+
+        .node.unstable {
+            border-color: var(--crimson);
+            animation: pulse-node 1s ease-in-out infinite;
+        }
+
+        .node.unstable::before {
+            background: var(--crimson);
+            border-color: var(--crimson);
+            animation: pulse-glow 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse-node {
+            0%, 100% { 
+                box-shadow: 0 0 10px rgba(168, 64, 85, 0.3);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 25px rgba(168, 64, 85, 0.6);
+                transform: scale(1.02);
+            }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px var(--crimson); }
+            50% { box-shadow: 0 0 15px var(--crimson); }
+        }
+
+        .node.selected {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .node.pyramid-node {
+            background: linear-gradient(135deg, var(--blood) 0%, var(--obsidian) 100%);
+            border-color: var(--wine);
+            width: 120px;
+        }
+
+        .node.pyramid-node.completed {
+            border-color: var(--gold);
+            box-shadow: 0 0 30px var(--glow), 0 0 60px rgba(201, 162, 39, 0.2);
+        }
+
+        .node-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--parchment);
+            text-align: center;
+            line-height: 1.2;
+            word-wrap: break-word;
+        }
+
+        .node-path {
+            display: flex;
+            justify-content: center;
+            margin-top: 6px;
+        }
+
+        .path-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin: 0 2px;
+        }
+
+        .path-indicator.fence { background: var(--path-fence); }
+        .path-indicator.content { background: var(--path-content); }
+        .path-indicator.treasury { background: var(--path-treasury); }
+        .path-indicator.freedom { background: var(--path-freedom); }
+
+        /* Toolbar */
+        .toolbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 16px;
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+            background: linear-gradient(0deg, var(--obsidian) 60%, transparent 100%);
+            z-index: 100;
+        }
+
+        .tool-btn {
+            height: 44px;
+            padding: 0 16px;
+            border: 1px solid var(--smoke);
+            background: var(--shadow);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: var(--bone);
+            font-family: 'Cinzel', serif;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tool-btn:active {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .tool-btn.primary {
+            background: linear-gradient(135deg, var(--blood) 0%, var(--wine) 100%);
+            border-color: var(--ember);
+            color: var(--parchment);
+        }
+
+        .tool-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 8, 0.95);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--obsidian);
+            border: 1px solid var(--smoke);
+            border-radius: 20px 20px 0 0;
+            padding: 20px;
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
+            width: 100%;
+            max-width: 400px;
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-handle {
+            width: 40px;
+            height: 4px;
+            background: var(--smoke);
+            border-radius: 2px;
+            margin: 0 auto 16px;
+        }
+
+        .modal-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            color: var(--stone);
+            margin-bottom: 6px;
+            letter-spacing: 0.05em;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--smoke);
+            background: var(--shadow);
+            border-radius: 8px;
+            color: var(--parchment);
+            font-family: 'Crimson Text', serif;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-input:focus {
+            border-color: var(--gold);
+        }
+
+        .form-input::placeholder {
+            color: var(--ash);
+        }
+
+        .path-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .path-option {
+            flex: 1;
+            min-width: 70px;
+            padding: 10px 8px;
+            border: 1px solid var(--smoke);
+            background: var(--shadow);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .path-option.selected {
+            border-color: var(--gold);
+            box-shadow: 0 0 10px var(--glow);
+        }
+
+        .path-option .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin: 0 auto 6px;
+        }
+
+        .path-option .name {
+            font-size: 0.65rem;
+            color: var(--bone);
+        }
+
+        .path-option.fence .dot { background: var(--path-fence); }
+        .path-option.content .dot { background: var(--path-content); }
+        .path-option.treasury .dot { background: var(--path-treasury); }
+        .path-option.freedom .dot { background: var(--path-freedom); }
+
+        .dependency-list {
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid var(--smoke);
+            border-radius: 8px;
+            background: var(--shadow);
+        }
+
+        .dependency-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--smoke);
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .dependency-item:last-child {
+            border-bottom: none;
+        }
+
+        .dependency-item:active {
+            background: var(--obsidian);
+        }
+
+        .dependency-item.selected {
+            background: var(--obsidian);
+        }
+
+        .dependency-item.selected::before {
+            content: '✓';
+            color: var(--jade);
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .dependency-name {
+            font-size: 0.85rem;
+            color: var(--bone);
+        }
+
+        .dependency-tier {
+            font-size: 0.65rem;
+            color: var(--ash);
+            margin-left: auto;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid var(--smoke);
+            background: var(--shadow);
+            border-radius: 10px;
+            color: var(--bone);
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-btn:active {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .modal-btn.primary {
+            background: linear-gradient(135deg, var(--blood) 0%, var(--wine) 100%);
+            border-color: var(--ember);
+            color: var(--parchment);
+        }
+
+        .modal-btn.danger {
+            background: var(--blood);
+            border-color: var(--crimson);
+            color: var(--parchment);
+        }
+
+        /* Node detail view */
+        .node-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--shadow);
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .status-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .toggle-track {
+            width: 50px;
+            height: 28px;
+            background: var(--smoke);
+            border-radius: 14px;
+            position: relative;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-track.active {
+            background: var(--jade);
+        }
+
+        .toggle-thumb {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 22px;
+            height: 22px;
+            background: var(--parchment);
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-track.active .toggle-thumb {
+            transform: translateX(22px);
+        }
+
+        .toggle-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            color: var(--bone);
+        }
+
+        /* Warning banner */
+        .warning-banner {
+            position: fixed;
+            top: 60px;
+            left: 16px;
+            right: 16px;
+            background: linear-gradient(135deg, var(--blood) 0%, var(--crimson) 100%);
+            border: 1px solid var(--ember);
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+        }
+
+        .warning-banner.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .warning-icon {
+            font-size: 1.5rem;
+        }
+
+        .warning-text {
+            flex: 1;
+        }
+
+        .warning-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--parchment);
+        }
+
+        .warning-desc {
+            font-size: 0.75rem;
+            color: var(--bone);
+            opacity: 0.8;
+        }
+
+        .warning-close {
+            width: 28px;
+            height: 28px;
+            background: transparent;
+            border: none;
+            color: var(--parchment);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* Empty tier state */
+        .empty-tier {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--ash);
+        }
+
+        .empty-tier svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .empty-tier p {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--shadow);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            padding: 10px 18px;
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 500;
+            text-align: center;
+        }
+
+        .toast.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Save list */
+        .save-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .save-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            border: 1px solid var(--smoke);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .save-item:active {
+            border-color: var(--gold);
+            background: var(--shadow);
+        }
+
+        .save-name {
+            font-size: 0.9rem;
+            color: var(--parchment);
+        }
+
+        .save-meta {
+            font-size: 0.7rem;
+            color: var(--ash);
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header>
+            <div class="logo">LIFE CONSTELLATION</div>
+            <div class="header-actions">
+                <button class="icon-btn" id="helpBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/>
+                        <circle cx="12" cy="17" r="0.5" fill="currentColor"/>
+                    </svg>
+                </button>
+                <button class="icon-btn" id="menuBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="tier-tabs" id="tierTabs">
+            <button class="tier-tab active" data-tier="1">I · Foundation</button>
+            <button class="tier-tab" data-tier="2">II · Structure</button>
+            <button class="tier-tab" data-tier="3">III · Momentum</button>
+            <button class="tier-tab" data-tier="4">IV · Expansion</button>
+            <button class="tier-tab" data-tier="5">V · Mastery</button>
+            <button class="tier-tab" data-tier="6">VI · Liberation</button>
+            <button class="tier-tab" data-tier="7">VII · Legacy</button>
+            <button class="tier-tab" data-tier="8">VIII · Transcendence</button>
+            <button class="tier-tab" data-tier="pyramid">△ THE PYRAMID</button>
+        </div>
+
+        <div class="canvas-container">
+            <div id="canvas">
+                <svg id="connections"></svg>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <button class="tool-btn primary" id="addNodeBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 4v16m-8-8h16"/>
+                </svg>
+                ADD NODE
+            </button>
+            <button class="tool-btn" id="viewAllBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polygon points="12,2 15,9 22,9 16,14 18,21 12,17 6,21 8,14 2,9 9,9"/>
+                </svg>
+                VIEW ALL
+            </button>
+        </div>
+    </div>
+
+    <!-- Warning Banner -->
+    <div class="warning-banner" id="warningBanner">
+        <div class="warning-icon">⚠️</div>
+        <div class="warning-text">
+            <div class="warning-title">YOUR PYRAMID IS UNSTABLE</div>
+            <div class="warning-desc" id="warningDesc">2 nodes lost their foundation</div>
+        </div>
+        <button class="warning-close" id="warningClose">×</button>
+    </div>
+
+    <!-- Add/Edit Node Modal -->
+    <div class="modal-overlay" id="nodeModal">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <h3 class="modal-title" id="nodeModalTitle">✦ Add Node</h3>
+            
+            <div id="nodeStatusSection" style="display: none;">
+                <div class="node-status">
+                    <div class="status-toggle" id="statusToggle">
+                        <div class="toggle-track" id="toggleTrack">
+                            <div class="toggle-thumb"></div>
+                        </div>
+                        <span class="toggle-label" id="toggleLabel">Incomplete</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">NODE NAME</label>
+                <input type="text" class="form-input" id="nodeNameInput" placeholder="e.g., $5K/mo income">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">DESCRIPTION (optional)</label>
+                <input type="text" class="form-input" id="nodeDescInput" placeholder="Details about this milestone">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">PATH</label>
+                <div class="path-selector" id="pathSelector">
+                    <div class="path-option fence" data-path="fence">
+                        <div class="dot"></div>
+                        <div class="name">Champion</div>
+                    </div>
+                    <div class="path-option content" data-path="content">
+                        <div class="dot"></div>
+                        <div class="name">Content</div>
+                    </div>
+                    <div class="path-option treasury" data-path="treasury">
+                        <div class="dot"></div>
+                        <div class="name">Treasury</div>
+                    </div>
+                    <div class="path-option freedom" data-path="freedom">
+                        <div class="dot"></div>
+                        <div class="name">Freedom</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">DEPENDS ON (tap to select)</label>
+                <div class="dependency-list" id="dependencyList">
+                    <div style="padding: 20px; text-align: center; color: var(--ash); font-size: 0.85rem;">
+                        No nodes in lower tiers yet
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="modal-btn" id="cancelNodeBtn">Cancel</button>
+                <button class="modal-btn danger" id="deleteNodeBtn" style="display: none;">Delete</button>
+                <button class="modal-btn primary" id="saveNodeBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu Modal -->
+    <div class="modal-overlay" id="menuModal">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <h3 class="modal-title">⚔ Menu</h3>
+            <div class="modal-actions" style="flex-direction: column; gap: 10px;">
+                <button class="modal-btn" id="saveBtn">💾 Save Constellation</button>
+                <button class="modal-btn" id="loadBtn">📂 Load Constellation</button>
+                <button class="modal-btn" id="exportBtn">📤 Export JSON</button>
+                <button class="modal-btn" id="newBtn">✨ New Constellation</button>
+                <button class="modal-btn" id="closeMenuBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Modal -->
+    <div class="modal-overlay" id="saveModal">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <h3 class="modal-title">💾 Save Constellation</h3>
+            <div class="form-group">
+                <input type="text" class="form-input" id="saveNameInput" placeholder="Enter constellation name...">
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn" id="cancelSaveBtn">Cancel</button>
+                <button class="modal-btn primary" id="confirmSaveBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Modal -->
+    <div class="modal-overlay" id="loadModal">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <h3 class="modal-title">📂 Load Constellation</h3>
+            <div class="save-list" id="saveList"></div>
+            <div class="modal-actions">
+                <button class="modal-btn" id="cancelLoadBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal-overlay" id="helpModal">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <h3 class="modal-title">✦ How It Works</h3>
+            <div style="color: var(--bone); font-size: 0.9rem; line-height: 1.6;">
+                <p style="margin-bottom: 12px;"><strong style="color: var(--gold);">Tiers:</strong> 8 levels from Foundation to Transcendence, plus The Pyramid apex.</p>
+                <p style="margin-bottom: 12px;"><strong style="color: var(--gold);">Paths:</strong> Champion Fence, Content/TikTok, Treasury, and Freedom.</p>
+                <p style="margin-bottom: 12px;"><strong style="color: var(--gold);">Dependencies:</strong> Nodes can require other nodes below them. Complete prerequisites first.</p>
+                <p style="margin-bottom: 12px;"><strong style="color: var(--gold);">Instability:</strong> If you uncomplete a node, everything that depends on it turns <span style="color: var(--crimson);">unstable (red)</span>. Your pyramid is collapsing—fix your foundation!</p>
+                <p><strong style="color: var(--gold);">Tap nodes</strong> to edit or toggle completion.</p>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn" id="closeHelpBtn">Got It</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View All Modal -->
+    <div class="modal-overlay" id="viewAllModal">
+        <div class="modal" style="max-height: 90vh;">
+            <div class="modal-handle"></div>
+            <h3 class="modal-title">✦ Full Constellation</h3>
+            <div id="fullView" style="max-height: 60vh; overflow: auto;"></div>
+            <div class="modal-actions">
+                <button class="modal-btn" id="closeViewAllBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ========== STATE ==========
+        let nodes = [];
+        let currentTier = '1';
+        let selectedNode = null;
+        let editingNode = null;
+        let selectedPaths = [];
+        let selectedDependencies = [];
+        let nodeIdCounter = 0;
+
+        const TIERS = {
+            '1': 'Foundation',
+            '2': 'Structure', 
+            '3': 'Momentum',
+            '4': 'Expansion',
+            '5': 'Mastery',
+            '6': 'Liberation',
+            '7': 'Legacy',
+            '8': 'Transcendence',
+            'pyramid': 'The Pyramid'
+        };
+
+        const TIER_ORDER = ['1', '2', '3', '4', '5', '6', '7', '8', 'pyramid'];
+
+        // ========== DOM ==========
+        const canvas = document.getElementById('canvas');
+        const connectionsSvg = document.getElementById('connections');
+        const tierTabs = document.getElementById('tierTabs');
+        const toast = document.getElementById('toast');
+        const warningBanner = document.getElementById('warningBanner');
+
+        // ========== UTILITIES ==========
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('active');
+            setTimeout(() => toast.classList.remove('active'), 2000);
+        }
+
+        function getTierIndex(tier) {
+            return TIER_ORDER.indexOf(tier);
+        }
+
+        function getNodesInLowerTiers(tier) {
+            const tierIdx = getTierIndex(tier);
+            return nodes.filter(n => getTierIndex(n.tier) < tierIdx);
+        }
+
+        function getNodeById(id) {
+            return nodes.find(n => n.id === id);
+        }
+
+        // ========== INSTABILITY LOGIC ==========
+        function calculateInstability() {
+            // Reset all unstable states
+            nodes.forEach(n => n.unstable = false);
+
+            // For each node, check if all dependencies are completed
+            nodes.forEach(node => {
+                if (node.completed && node.dependencies.length > 0) {
+                    const hasUnmetDependency = node.dependencies.some(depId => {
+                        const dep = getNodeById(depId);
+                        return dep && !dep.completed;
+                    });
+                    if (hasUnmetDependency) {
+                        node.unstable = true;
+                    }
+                }
+            });
+
+            // Cascade: if a node is unstable, all nodes depending on it become unstable too
+            let changed = true;
+            while (changed) {
+                changed = false;
+                nodes.forEach(node => {
+                    if (node.completed && !node.unstable) {
+                        const dependsOnUnstable = node.dependencies.some(depId => {
+                            const dep = getNodeById(depId);
+                            return dep && dep.unstable;
+                        });
+                        if (dependsOnUnstable) {
+                            node.unstable = true;
+                            changed = true;
+                        }
+                    }
+                });
+            }
+
+            // Show warning if any nodes are unstable
+            const unstableNodes = nodes.filter(n => n.unstable);
+            if (unstableNodes.length > 0) {
+                document.getElementById('warningDesc').textContent = 
+                    `${unstableNodes.length} node${unstableNodes.length > 1 ? 's' : ''} lost ${unstableNodes.length > 1 ? 'their' : 'its'} foundation`;
+                warningBanner.classList.add('active');
+            } else {
+                warningBanner.classList.remove('active');
+            }
+        }
+
+        // ========== RENDERING ==========
+        function renderTier() {
+            // Clear canvas except SVG
+            const nodesToRemove = canvas.querySelectorAll('.node, .empty-tier');
+            nodesToRemove.forEach(el => el.remove());
+
+            const tierNodes = nodes.filter(n => n.tier === currentTier);
+
+            if (tierNodes.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-tier';
+                empty.innerHTML = `
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 4v16m-8-8h16"/>
+                    </svg>
+                    <p>No nodes in ${TIERS[currentTier]}</p>
+                `;
+                canvas.appendChild(empty);
+            } else {
+                tierNodes.forEach(node => renderNode(node));
+            }
+
+            renderConnections();
+        }
+
+        function renderNode(node) {
+            const el = document.createElement('div');
+            el.className = 'node';
+            if (node.tier === 'pyramid') el.classList.add('pyramid-node');
+            if (node.completed) el.classList.add('completed');
+            if (node.unstable) el.classList.add('unstable');
+            if (selectedNode === node.id) el.classList.add('selected');
+
+            el.id = node.id;
+            el.style.left = `${node.x}px`;
+            el.style.top = `${node.y}px`;
+
+            let pathDots = '';
+            if (node.paths && node.paths.length > 0) {
+                pathDots = '<div class="node-path">' + 
+                    node.paths.map(p => `<div class="path-indicator ${p}"></div>`).join('') +
+                    '</div>';
+            }
+
+            el.innerHTML = `
+                <div class="node-title">${node.name}</div>
+                ${pathDots}
+            `;
+
+            // Drag handling
+            let isDragging = false;
+            let startX, startY, nodeStartX, nodeStartY;
+            let hasMoved = false;
+
+            const onStart = (e) => {
+                isDragging = true;
+                hasMoved = false;
+                const touch = e.touches ? e.touches[0] : e;
+                startX = touch.clientX;
+                startY = touch.clientY;
+                nodeStartX = node.x;
+                nodeStartY = node.y;
+                el.style.zIndex = 20;
+            };
+
+            const onMove = (e) => {
+                if (!isDragging) return;
+                const touch = e.touches ? e.touches[0] : e;
+                const dx = touch.clientX - startX;
+                const dy = touch.clientY - startY;
+
+                if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+                    hasMoved = true;
+                }
+
+                node.x = Math.max(10, nodeStartX + dx);
+                node.y = Math.max(10, nodeStartY + dy);
+                el.style.left = `${node.x}px`;
+                el.style.top = `${node.y}px`;
+                renderConnections();
+            };
+
+            const onEnd = () => {
+                if (isDragging && !hasMoved) {
+                    openNodeModal(node);
+                }
+                isDragging = false;
+                el.style.zIndex = 10;
+            };
+
+            el.addEventListener('mousedown', onStart);
+            el.addEventListener('touchstart', onStart, { passive: true });
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('touchmove', onMove, { passive: true });
+            document.addEventListener('mouseup', onEnd);
+            document.addEventListener('touchend', onEnd);
+
+            canvas.appendChild(el);
+        }
+
+        function renderConnections() {
+            connectionsSvg.innerHTML = '';
+
+            const tierNodes = nodes.filter(n => n.tier === currentTier);
+            
+            tierNodes.forEach(node => {
+                if (!node.dependencies) return;
+
+                node.dependencies.forEach(depId => {
+                    const dep = getNodeById(depId);
+                    if (!dep) return;
+
+                    // Only draw if dependency is in a lower tier
+                    if (getTierIndex(dep.tier) >= getTierIndex(node.tier)) return;
+
+                    const nodeEl = document.getElementById(node.id);
+                    if (!nodeEl) return;
+
+                    // Get positions
+                    const nodeRect = nodeEl.getBoundingClientRect();
+                    const canvasRect = canvas.getBoundingClientRect();
+
+                    const toX = node.x + 50; // Center of node
+                    const toY = node.y; // Top of node
+                    const fromY = toY - 40; // Come from above
+
+                    // Create path
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    const d = `M ${toX} ${fromY} L ${toX} ${toY}`;
+                    path.setAttribute('d', d);
+                    
+                    let className = 'connection';
+                    if (node.completed && dep.completed && !node.unstable) {
+                        className += ' active';
+                    } else if (node.unstable) {
+                        className += ' unstable';
+                    }
+                    path.setAttribute('class', className);
+
+                    connectionsSvg.appendChild(path);
+                });
+            });
+        }
+
+        // ========== NODE MODAL ==========
+        const nodeModal = document.getElementById('nodeModal');
+        const nodeStatusSection = document.getElementById('nodeStatusSection');
+        const toggleTrack = document.getElementById('toggleTrack');
+        const toggleLabel = document.getElementById('toggleLabel');
+        const deleteNodeBtn = document.getElementById('deleteNodeBtn');
+
+        function openNodeModal(node = null) {
+            editingNode = node;
+            selectedPaths = node ? [...(node.paths || [])] : [];
+            selectedDependencies = node ? [...(node.dependencies || [])] : [];
+
+            document.getElementById('nodeModalTitle').textContent = node ? '✦ Edit Node' : '✦ Add Node';
+            document.getElementById('nodeNameInput').value = node ? node.name : '';
+            document.getElementById('nodeDescInput').value = node ? (node.description || '') : '';
+
+            // Status toggle
+            if (node) {
+                nodeStatusSection.style.display = 'block';
+                toggleTrack.classList.toggle('active', node.completed);
+                toggleLabel.textContent = node.completed ? 'Completed' : 'Incomplete';
+                deleteNodeBtn.style.display = 'block';
+            } else {
+                nodeStatusSection.style.display = 'none';
+                deleteNodeBtn.style.display = 'none';
+            }
+
+            // Path selector
+            document.querySelectorAll('.path-option').forEach(opt => {
+                opt.classList.toggle('selected', selectedPaths.includes(opt.dataset.path));
+            });
+
+            // Dependency list
+            renderDependencyList();
+
+            nodeModal.classList.add('active');
+            if (!node) {
+                setTimeout(() => document.getElementById('nodeNameInput').focus(), 300);
+            }
+        }
+
+        function renderDependencyList() {
+            const list = document.getElementById('dependencyList');
+            const lowerNodes = getNodesInLowerTiers(currentTier);
+
+            if (lowerNodes.length === 0) {
+                list.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--ash); font-size: 0.85rem;">
+                    No nodes in lower tiers yet
+                </div>`;
+                return;
+            }
+
+            list.innerHTML = lowerNodes.map(n => `
+                <div class="dependency-item ${selectedDependencies.includes(n.id) ? 'selected' : ''}" data-id="${n.id}">
+                    <span class="dependency-name">${n.name}</span>
+                    <span class="dependency-tier">${TIERS[n.tier]}</span>
+                </div>
+            `).join('');
+
+            list.querySelectorAll('.dependency-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const id = item.dataset.id;
+                    if (selectedDependencies.includes(id)) {
+                        selectedDependencies = selectedDependencies.filter(d => d !== id);
+                        item.classList.remove('selected');
+                    } else {
+                        selectedDependencies.push(id);
+                        item.classList.add('selected');
+                    }
+                });
+            });
+        }
+
+        // Status toggle
+        document.getElementById('statusToggle').addEventListener('click', () => {
+            if (!editingNode) return;
+            const newStatus = !toggleTrack.classList.contains('active');
+            toggleTrack.classList.toggle('active', newStatus);
+            toggleLabel.textContent = newStatus ? 'Completed' : 'Incomplete';
+        });
+
+        // Path selector
+        document.querySelectorAll('.path-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                const path = opt.dataset.path;
+                if (selectedPaths.includes(path)) {
+                    selectedPaths = selectedPaths.filter(p => p !== path);
+                    opt.classList.remove('selected');
+                } else {
+                    selectedPaths.push(path);
+                    opt.classList.add('selected');
+                }
+            });
+        });
+
+        // Save node
+        document.getElementById('saveNodeBtn').addEventListener('click', () => {
+            const name = document.getElementById('nodeNameInput').value.trim();
+            if (!name) {
+                showToast('Enter a node name');
+                return;
+            }
+
+            if (editingNode) {
+                // Update existing
+                editingNode.name = name;
+                editingNode.description = document.getElementById('nodeDescInput').value.trim();
+                editingNode.paths = [...selectedPaths];
+                editingNode.dependencies = [...selectedDependencies];
+                editingNode.completed = toggleTrack.classList.contains('active');
+            } else {
+                // Create new
+                const existingNodes = nodes.filter(n => n.tier === currentTier);
+                const x = 20 + (existingNodes.length % 3) * 110;
+                const y = 20 + Math.floor(existingNodes.length / 3) * 100;
+
+                nodes.push({
+                    id: `node-${nodeIdCounter++}`,
+                    name,
+                    description: document.getElementById('nodeDescInput').value.trim(),
+                    tier: currentTier,
+                    paths: [...selectedPaths],
+                    dependencies: [...selectedDependencies],
+                    completed: false,
+                    unstable: false,
+                    x,
+                    y
+                });
+            }
+
+            calculateInstability();
+            renderTier();
+            nodeModal.classList.remove('active');
+            showToast(editingNode ? 'Node updated' : 'Node created');
+        });
+
+        // Delete node
+        deleteNodeBtn.addEventListener('click', () => {
+            if (!editingNode) return;
+            
+            // Remove dependencies from other nodes
+            nodes.forEach(n => {
+                n.dependencies = n.dependencies.filter(d => d !== editingNode.id);
+            });
+
+            nodes = nodes.filter(n => n.id !== editingNode.id);
+            calculateInstability();
+            renderTier();
+            nodeModal.classList.remove('active');
+            showToast('Node deleted');
+        });
+
+        document.getElementById('cancelNodeBtn').addEventListener('click', () => {
+            nodeModal.classList.remove('active');
+        });
+
+        // ========== TIER TABS ==========
+        tierTabs.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('tier-tab')) return;
+            
+            document.querySelectorAll('.tier-tab').forEach(t => t.classList.remove('active'));
+            e.target.classList.add('active');
+            currentTier = e.target.dataset.tier;
+            renderTier();
+        });
+
+        // ========== TOOLBAR ==========
+        document.getElementById('addNodeBtn').addEventListener('click', () => {
+            openNodeModal();
+        });
+
+        document.getElementById('viewAllBtn').addEventListener('click', () => {
+            renderFullView();
+            document.getElementById('viewAllModal').classList.add('active');
+        });
+
+        function renderFullView() {
+            const container = document.getElementById('fullView');
+            let html = '';
+
+            TIER_ORDER.forEach(tier => {
+                const tierNodes = nodes.filter(n => n.tier === tier);
+                if (tierNodes.length === 0) return;
+
+                html += `<div style="margin-bottom: 16px;">
+                    <div style="font-family: 'Cinzel', serif; font-size: 0.75rem; color: var(--gold); margin-bottom: 8px; letter-spacing: 0.1em;">
+                        ${tier === 'pyramid' ? '△' : tier + ' ·'} ${TIERS[tier].toUpperCase()}
+                    </div>`;
+
+                tierNodes.forEach(n => {
+                    let statusColor = 'var(--ash)';
+                    let statusIcon = '○';
+                    if (n.completed && !n.unstable) {
+                        statusColor = 'var(--jade)';
+                        statusIcon = '●';
+                    } else if (n.unstable) {
+                        statusColor = 'var(--crimson)';
+                        statusIcon = '◉';
+                    }
+
+                    html += `<div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: var(--shadow); border-radius: 6px; margin-bottom: 4px;">
+                        <span style="color: ${statusColor}; font-size: 0.8rem;">${statusIcon}</span>
+                        <span style="color: var(--bone); font-size: 0.85rem;">${n.name}</span>
+                    </div>`;
+                });
+
+                html += '</div>';
+            });
+
+            if (html === '') {
+                html = '<div style="text-align: center; color: var(--ash); padding: 40px;">No nodes yet</div>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        // ========== MENU ==========
+        const menuModal = document.getElementById('menuModal');
+        const saveModal = document.getElementById('saveModal');
+        const loadModal = document.getElementById('loadModal');
+
+        document.getElementById('menuBtn').addEventListener('click', () => {
+            menuModal.classList.add('active');
+        });
+
+        document.getElementById('closeMenuBtn').addEventListener('click', () => {
+            menuModal.classList.remove('active');
+        });
+
+        document.getElementById('saveBtn').addEventListener('click', () => {
+            menuModal.classList.remove('active');
+            saveModal.classList.add('active');
+            document.getElementById('saveNameInput').focus();
+        });
+
+        document.getElementById('loadBtn').addEventListener('click', () => {
+            menuModal.classList.remove('active');
+            renderSaveList();
+            loadModal.classList.add('active');
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const data = JSON.stringify({ nodes, nodeIdCounter }, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'constellation.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            menuModal.classList.remove('active');
+            showToast('Exported!');
+        });
+
+        document.getElementById('newBtn').addEventListener('click', () => {
+            if (confirm('Start fresh? This will clear unsaved work.')) {
+                nodes = [];
+                nodeIdCounter = 0;
+                calculateInstability();
+                renderTier();
+                menuModal.classList.remove('active');
+                showToast('New constellation');
+            }
+        });
+
+        // Save
+        document.getElementById('confirmSaveBtn').addEventListener('click', () => {
+            const name = document.getElementById('saveNameInput').value.trim();
+            if (!name) {
+                showToast('Enter a name');
+                return;
+            }
+
+            const saves = JSON.parse(localStorage.getItem('constellations') || '[]');
+            const existing = saves.findIndex(s => s.name === name);
+            
+            const data = {
+                name,
+                timestamp: Date.now(),
+                nodes: JSON.parse(JSON.stringify(nodes)),
+                nodeIdCounter
+            };
+
+            if (existing >= 0) {
+                saves[existing] = data;
+            } else {
+                saves.push(data);
+            }
+
+            localStorage.setItem('constellations', JSON.stringify(saves));
+            saveModal.classList.remove('active');
+            document.getElementById('saveNameInput').value = '';
+            showToast('Saved!');
+        });
+
+        document.getElementById('cancelSaveBtn').addEventListener('click', () => {
+            saveModal.classList.remove('active');
+        });
+
+        // Load
+        function renderSaveList() {
+            const saves = JSON.parse(localStorage.getItem('constellations') || '[]');
+            const list = document.getElementById('saveList');
+
+            if (saves.length === 0) {
+                list.innerHTML = '<div style="text-align: center; color: var(--ash); padding: 30px;">No saved constellations</div>';
+                return;
+            }
+
+            list.innerHTML = saves.map(s => `
+                <div class="save-item" data-name="${s.name}">
+                    <div>
+                        <div class="save-name">${s.name}</div>
+                        <div class="save-meta">${s.nodes.length} nodes · ${new Date(s.timestamp).toLocaleDateString()}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            list.querySelectorAll('.save-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const save = saves.find(s => s.name === item.dataset.name);
+                    if (save) {
+                        nodes = save.nodes;
+                        nodeIdCounter = save.nodeIdCounter || 0;
+                        calculateInstability();
+                        renderTier();
+                        loadModal.classList.remove('active');
+                        showToast('Loaded!');
+                    }
+                });
+            });
+        }
+
+        document.getElementById('cancelLoadBtn').addEventListener('click', () => {
+            loadModal.classList.remove('active');
+        });
+
+        // ========== HELP ==========
+        document.getElementById('helpBtn').addEventListener('click', () => {
+            document.getElementById('helpModal').classList.add('active');
+        });
+
+        document.getElementById('closeHelpBtn').addEventListener('click', () => {
+            document.getElementById('helpModal').classList.remove('active');
+        });
+
+        // ========== VIEW ALL ==========
+        document.getElementById('closeViewAllBtn').addEventListener('click', () => {
+            document.getElementById('viewAllModal').classList.remove('active');
+        });
+
+        // ========== WARNING ==========
+        document.getElementById('warningClose').addEventListener('click', () => {
+            warningBanner.classList.remove('active');
+        });
+
+        // ========== MODAL CLOSE ON OVERLAY ==========
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+
+        // ========== INIT ==========
+        renderTier();
+    </script>
+</body>
+</html>
